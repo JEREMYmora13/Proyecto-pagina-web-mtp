@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAZO & PRECISIÓN — Portafolio de Dibujo Técnico</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            apple: {
+              bg: '#FFFFFF',
+              surface: '#F5F5F7',
+              text: '#1D1D1F',
+              secondary: '#6E6E73',
+              blue: '#0071E3',
+              blueHover: '#0077ED',
+              border: '#D2D2D7',
+            }
+          },
+          boxShadow: {
+            'apple-sm': '0 2px 12px rgba(0, 0, 0, 0.04)',
+            'apple-md': '0 10px 30px rgba(0, 0, 0, 0.06)',
+            'apple-lg': '0 24px 48px rgba(0, 0, 0, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos base inspirados en Apple + Retícula técnica */
+    body {
+      background-color: #FFFFFF;
+      color: #1D1D1F;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism en barra superior */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(210, 210, 215, 0.55);
+    }
+
+    /* Retícula milimetrada sutil para fondos técnicos */
+    .tech-grid-bg {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(29, 29, 31, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 29, 31, 0.035) 1px, transparent 1px);
+    }
+
+    .tech-grid-fine {
+      background-size: 10px 10px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 113, 227, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 113, 227, 0.03) 1px, transparent 1px);
+    }
+
+    /* Animación de aparición suave al hacer scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Transiciones entre vistas principales */
+    .view-section {
+      display: none;
+      animation: fadeView 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .view-section.active-view {
+      display: block;
+    }
+    @keyframes fadeView {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Animaciones SVG técnicas */
+    @keyframes drawLine {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    .svg-draw {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: drawLine 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Switch estilo Apple */
+    .apple-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 26px;
+    }
+    .apple-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .apple-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #D2D2D7;
+      transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 34px;
+    }
+    .apple-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    }
+    input:checked + .apple-slider {
+      background-color: #34C759;
+    }
+    input:checked + .apple-slider:before {
+      transform: translateX(18px);
+    }
+
+    /* Ocultar barra de scroll horizontal en píldoras pero mantener desplazamiento táctil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-apple-bg text-apple-text selection:bg-apple-blue selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR (GLASSMORPHISM ESTILO APPLE)             -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logotipo / Marca -->
+        <button onclick="navigateTo('inicio')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-apple-text text-white flex items-center justify-center shadow-apple-sm group-hover:bg-apple-blue transition-colors duration-300">
+            <!-- Icono SVG Compás / Escuadra -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2"/>
+              <path d="M10.5 6.8L5 20"/>
+              <path d="M13.5 6.8L19 20"/>
+              <path d="M7.5 14.5h9"/>
+              <path d="M12 2v1"/>
+            </svg>
+          </div>
+          <div>
+            <span class="block text-sm font-semibold tracking-tight text-apple-text leading-none">TRAZO & PRECISIÓN</span>
+            <span class="block text-[11px] font-normal text-apple-secondary tracking-wide mt-0.5">Dibujo Técnico</span>
+          </div>
+        </button>
+
+        <!-- Navegación Desktop -->
+        <nav class="hidden md:flex items-center gap-8" aria-label="Navegación principal">
+          <button onclick="navigateTo('inicio')" data-nav="inicio" class="nav-link text-sm font-medium text-apple-text hover:text-apple-blue transition-colors py-1 border-b-2 border-apple-text">
+            Inicio
+          </button>
+          <button onclick="navigateTo('nosotros')" data-nav="nosotros" class="nav-link text-sm font-medium text-apple-secondary hover:text-apple-text transition-colors py-1 border-b-2 border-transparent">
+            Nosotros
+          </button>
+          <button onclick="navigateTo('galeria')" data-nav="galeria" class="nav-link text-sm font-medium text-apple-secondary hover:text-apple-text transition-colors py-1 border-b-2 border-transparent">
+            Galería
+          </button>
+        </nav>
+
+        <!-- Acceso a Panel de Administración ("Mis Proyectos") + Menú Móvil -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="navigateTo('admin')" data-nav="admin" id="btn-admin-nav" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-apple-surface text-apple-text hover:bg-apple-text hover:text-white border border-apple-border/60 transition-all duration-300 shadow-apple-sm">
+            <svg id="nav-lock-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Mis Proyectos</span>
+          </button>
+
+          <!-- Botón Hamburguesa Móvil -->
+          <button onclick="toggleMobileMenu()" id="mobile-menu-btn" aria-label="Abrir menú" class="md:hidden p-2 rounded-xl text-apple-text hover:bg-apple-surface transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-xl border-b border-apple-border/60 px-6 py-4 space-y-2">
+      <button onclick="navigateTo('inicio'); toggleMobileMenu();" data-nav-mobile="inicio" class="block w-full text-left py-2.5 text-base font-medium text-apple-text">Inicio</button>
+      <button onclick="navigateTo('nosotros'); toggleMobileMenu();" data-nav-mobile="nosotros" class="block w-full text-left py-2.5 text-base font-medium text-apple-secondary">Nosotros</button>
+      <button onclick="navigateTo('galeria'); toggleMobileMenu();" data-nav-mobile="galeria" class="block w-full text-left py-2.5 text-base font-medium text-apple-secondary">Galería</button>
+      <div class="pt-2 border-t border-apple-border/40">
+        <button onclick="navigateTo('admin'); toggleMobileMenu();" class="flex items-center gap-2 py-2.5 text-sm font-medium text-apple-blue">
+          <span>Acceder a Mis Proyectos (Admin)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL DE LAS 3 VENTANAS + PANEL ADMIN                  -->
+  <!-- ===================================================================== -->
+  <main class="pt-16 min-h-screen">
+
+    <!-- =================================================================== -->
+    <!-- VENTANA 1: INICIO                                                   -->
+    <!-- =================================================================== -->
+    <section id="view-inicio" class="view-section active-view">
+      
+      <!-- Hero Editorial Estilo Apple -->
+      <div class="relative overflow-hidden tech-grid-bg pt-14 pb-20 sm:pt-20 sm:pb-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-4xl mx-auto reveal active">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-apple-surface border border-apple-border/60 text-xs font-medium text-apple-secondary mb-6">
+              <span class="w-2 h-2 rounded-full bg-apple-blue"></span>
+              <span>Portafolio Digital de Ingeniería, Arquitectura y Diseño Técnico</span>
+            </div>
+            
+            <h1 class="text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-tight text-apple-text leading-[1.06]">
+              El arte de dibujar <br class="hidden sm:inline" />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-apple-text via-apple-text to-apple-secondary">con precisión.</span>
+            </h1>
+            
+            <p class="mt-6 text-lg sm:text-xl text-apple-secondary font-normal max-w-2xl mx-auto leading-relaxed">
+              Explorando la creatividad, el diseño y la precisión a través del dibujo técnico.
+            </p>
+            
+            <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button onclick="navigateTo('galeria')" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white font-medium text-sm sm:text-base transition-all duration-300 shadow-apple-sm hover:shadow-apple-md">
+                Explorar proyectos
+              </button>
+              <button onclick="navigateTo('nosotros')" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-apple-surface hover:bg-[#EBEBEF] text-apple-text font-medium text-sm sm:text-base transition-all duration-300">
+                Conocer el proyecto
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Principal de Gran Formato: Plano Arquitectónico e Instrumentos (SVG Interactivo) -->
+          <div class="mt-14 sm:mt-20 reveal active">
+            <div class="relative rounded-[24px] sm:rounded-[32px] bg-apple-surface border border-apple-border/70 p-4 sm:p-8 lg:p-10 shadow-apple-lg overflow-hidden">
+              <!-- Barra superior tipo ventana técnica -->
+              <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-apple-border/60 text-xs font-mono text-apple-secondary">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#D2D2D7]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#D2D2D7]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#D2D2D7]"></span>
+                  <span class="ml-2 text-apple-text font-medium">LÁMINA_01 // PLANTA_ARQUITECTÓNICA_Y_PROYECCIÓN.DWG</span>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span>ESCALA 1:50</span>
+                  <span class="hidden sm:inline">NORMA ISO 128</span>
+                  <span class="text-apple-blue font-medium">COTAS EN MM</span>
+                </div>
+              </div>
+
+              <!-- Ilustración Vectorial Técnica de Alta Precisión -->
+              <div class="relative bg-white rounded-2xl border border-apple-border/50 p-3 sm:p-6 tech-grid-fine overflow-hidden">
+                <svg viewBox="0 0 1100 480" class="w-full h-auto select-none" role="img" aria-label="Plano arquitectónico técnico y herramientas de precisión">
+                  <defs>
+                    <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="0" x2="0" y2="8" stroke="#1D1D1F" stroke-width="0.6" stroke-opacity="0.25" />
+                    </pattern>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0071E3" />
+                    </marker>
+                  </defs>
+
+                  <!-- Marco del plano con coordenadas -->
+                  <rect x="16" y="16" width="1068" height="448" fill="none" stroke="#1D1D1F" stroke-width="1.2" />
+                  <rect x="24" y="24" width="1052" height="432" fill="none" stroke="#D2D2D7" stroke-width="0.8" />
+
+                  <!-- Ejes de referencia (Línea de trazo y punto) -->
+                  <line x1="60" y1="230" x2="660" y2="230" stroke="#0071E3" stroke-width="0.9" stroke-dasharray="14 4 2 4" />
+                  <line x1="350" y1="45" x2="350" y2="415" stroke="#0071E3" stroke-width="0.9" stroke-dasharray="14 4 2 4" />
+                  <circle cx="350" cy="40" r="10" fill="#FFFFFF" stroke="#0071E3" stroke-width="1" />
+                  <text x="350" y="44" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#0071E3">A</text>
+                  <circle cx="52" cy="230" r="10" fill="#FFFFFF" stroke="#0071E3" stroke-width="1" />
+                  <text x="52" y="234" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#0071E3">1</text>
+
+                  <!-- Planta Arquitectónica Principal (Izquierda) -->
+                  <g class="svg-draw">
+                    <!-- Muros exteriores con achurado -->
+                    <rect x="110" y="90" width="480" height="280" fill="none" stroke="#1D1D1F" stroke-width="3" />
+                    <rect x="118" y="98" width="464" height="264" fill="none" stroke="#1D1D1F" stroke-width="1.2" />
+                    
+                    <!-- Muros interiores -->
+                    <line x1="350" y1="98" x2="350" y2="210" stroke="#1D1D1F" stroke-width="2.2" />
+                    <line x1="350" y1="260" x2="350" y2="362" stroke="#1D1D1F" stroke-width="2.2" />
+                    <line x1="118" y1="230" x2="290" y2="230" stroke="#1D1D1F" stroke-width="2.2" />
+
+                    <!-- Arco de apertura de puerta -->
+                    <path d="M 350 210 A 50 50 0 0 1 400 260" fill="none" stroke="#6E6E73" stroke-width="1" stroke-dasharray="3 3" />
+                    <line x1="350" y1="210" x2="400" y2="210" stroke="#1D1D1F" stroke-width="1.5" />
+
+                    <!-- Mobiliario técnico minimalista (Mesa de estudio y retícula) -->
+                    <rect x="145" y="120" width="130" height="55" rx="4" fill="url(#hatch)" stroke="#1D1D1F" stroke-width="1" />
+                    <circle cx="470" cy="175" r="46" fill="none" stroke="#1D1D1F" stroke-width="1.2" />
+                    <circle cx="470" cy="175" r="34" fill="none" stroke="#D2D2D7" stroke-width="0.9" stroke-dasharray="4 3" />
+                    
+                    <!-- Escalera en planta -->
+                    <g stroke="#1D1D1F" stroke-width="1">
+                      <rect x="410" y="275" width="150" height="68" fill="none" />
+                      <line x1="428" y1="275" x2="428" y2="343" />
+                      <line x1="446" y1="275" x2="446" y2="343" />
+                      <line x1="464" y1="275" x2="464" y2="343" />
+                      <line x1="482" y1="275" x2="482" y2="343" />
+                      <line x1="500" y1="275" x2="500" y2="343" />
+                      <line x1="518" y1="275" x2="518" y2="343" />
+                      <line x1="536" y1="275" x2="536" y2="343" />
+                      <line x1="410" y1="309" x2="552" y2="309" stroke="#0071E3" marker-end="url(#arrow)" />
+                    </g>
+                  </g>
+
+                  <!-- Líneas de Acotación (Cotas técnicas en azul Apple) -->
+                  <g font-family="JetBrains Mono" font-size="11" fill="#0071E3">
+                    <!-- Cota Superior -->
+                    <line x1="110" y1="68" x2="590" y2="68" stroke="#0071E3" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                    <line x1="110" y1="62" x2="110" y2="85" stroke="#0071E3" stroke-width="0.8" />
+                    <line x1="590" y1="62" x2="590" y2="85" stroke="#0071E3" stroke-width="0.8" />
+                    <rect x="312" y="58" width="76" height="18" fill="#FFFFFF" />
+                    <text x="350" y="71" text-anchor="middle" font-weight="500">12.000 mm</text>
+
+                    <!-- Cota Inferior -->
+                    <line x1="110" y1="395" x2="350" y2="395" stroke="#0071E3" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                    <text x="230" y="411" text-anchor="middle">6.000</text>
+                    <line x1="350" y1="395" x2="590" y2="395" stroke="#0071E3" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                    <text x="470" y="411" text-anchor="middle">6.000</text>
+
+                    <!-- Cota Vertical Izquierda -->
+                    <line x1="85" y1="90" x2="85" y2="370" stroke="#0071E3" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+                    <text x="77" y="230" text-anchor="middle" transform="rotate(-90 77 230)">7.000 mm</text>
+                  </g>
+
+                  <!-- Sección Derecha: Proyección Isométrica + Escuadra Técnica -->
+                  <g transform="translate(680, 55)">
+                    <rect x="0" y="0" width="365" height="265" rx="12" fill="#F5F5F7" stroke="#D2D2D7" stroke-width="1" />
+                    <text x="18" y="26" font-family="JetBrains Mono" font-size="10" fill="#6E6E73">DETALLE ISOMÉTRICO // PIEZA MECÁNICA</text>
+                    
+                    <!-- Cubo / Pieza Isométrica -->
+                    <g transform="translate(182, 145)" stroke="#1D1D1F" stroke-width="1.6" stroke-linejoin="round">
+                      <!-- Cara superior -->
+                      <polygon points="0,-65 75,-22 0,21 -75,-22" fill="#FFFFFF" />
+                      <!-- Cara izquierda -->
+                      <polygon points="-75,-22 0,21 0,88 -75,45" fill="#EBEBEF" />
+                      <!-- Cara derecha -->
+                      <polygon points="0,21 75,-22 75,45 0,88" fill="#F5F5F7" />
+                      <!-- Elipse isométrica superior -->
+                      <ellipse cx="0" cy="-22" rx="32" ry="18" fill="none" stroke="#0071E3" stroke-width="1.4" />
+                      <!-- Ejes isométricos -->
+                      <line x1="0" y1="-82" x2="0" y2="102" stroke="#0071E3" stroke-width="0.8" stroke-dasharray="6 3" />
+                      <line x1="-90" y1="-30" x2="90" y2="74" stroke="#0071E3" stroke-width="0.8" stroke-dasharray="6 3" />
+                    </g>
+
+                    <!-- Cajetín / Rotulación Técnica Inferior Derecha -->
+                    <g transform="translate(0, 282)">
+                      <rect x="0" y="0" width="365" height="92" rx="8" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.2" />
+                      <line x1="0" y1="30" x2="365" y2="30" stroke="#1D1D1F" stroke-width="0.9" />
+                      <line x1="0" y1="60" x2="365" y2="60" stroke="#1D1D1F" stroke-width="0.9" />
+                      <line x1="230" y1="0" x2="230" y2="92" stroke="#1D1D1F" stroke-width="0.9" />
+                      
+                      <text x="14" y="19" font-family="Inter" font-size="11" font-weight="600" fill="#1D1D1F">PROYECTO: ESTUDIO MODULAR</text>
+                      <text x="242" y="19" font-family="JetBrains Mono" font-size="10" fill="#6E6E73">FORMATO: A3</text>
+                      
+                      <text x="14" y="49" font-family="Inter" font-size="10" fill="#6E6E73">TÉCNICA: SISTEMA DIÉDRICO / ISO</text>
+                      <text x="242" y="49" font-family="JetBrains Mono" font-size="10" fill="#0071E3">REV: 04.2026</text>
+                      
+                      <text x="14" y="79" font-family="Inter" font-size="10" fill="#6E6E73">AUTOR: TRAZO & PRECISIÓN</text>
+                      <text x="242" y="79" font-family="JetBrains Mono" font-size="10" font-weight="600" fill="#1D1D1F">LÁMINA 01/08</text>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección Introductoria: La Importancia del Dibujo Técnico (Bento Grid estilo Apple) -->
+      <div class="py-20 sm:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl reveal">
+            <p class="text-xs font-semibold uppercase tracking-widest text-apple-blue mb-3">Fundamentos</p>
+            <h2 class="text-3xl sm:text-5xl font-semibold tracking-tight text-apple-text leading-tight">
+              El lenguaje universal de la ingeniería y el diseño.
+            </h2>
+            <p class="mt-5 text-base sm:text-lg text-apple-secondary leading-relaxed">
+              El dibujo técnico transforma ideas abstractas en documentos exactos y verificables. Cada línea, cota y proyección comunica información esencial sin ambigüedades, permitiendo construir desde piezas mecánicas microscópicas hasta grandes obras arquitectónicas.
+            </p>
+          </div>
+
+          <!-- Bento Grid de 4 pilares -->
+          <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Tarjeta 1 -->
+            <div class="reveal rounded-[24px] bg-apple-surface p-7 sm:p-8 border border-apple-border/40 hover:shadow-apple-md transition-all duration-300">
+              <div class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-apple-blue shadow-apple-sm mb-6">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                  <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-apple-text">Visión Espacial</h3>
+              <p class="mt-2.5 text-sm text-apple-secondary leading-relaxed">
+                Capacidad de interpretar y representar volúmenes tridimensionales sobre superficies bidimensionales mediante proyecciones ortogonales y perspectivas.
+              </p>
+            </div>
+
+            <!-- Tarjeta 2 -->
+            <div class="reveal rounded-[24px] bg-apple-surface p-7 sm:p-8 border border-apple-border/40 hover:shadow-apple-md transition-all duration-300">
+              <div class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-apple-blue shadow-apple-sm mb-6">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 3v18h18"/>
+                  <path d="M7 15h4v4"/>
+                  <path d="M7 11h8v8"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-apple-text">Precisión Milimétrica</h3>
+              <p class="mt-2.5 text-sm text-apple-secondary leading-relaxed">
+                Control riguroso de escalas, proporciones, tangencias y acotaciones para garantizar exactitud absoluta en la fabricación y construcción.
+              </p>
+            </div>
+
+            <!-- Tarjeta 3 -->
+            <div class="reveal rounded-[24px] bg-apple-surface p-7 sm:p-8 border border-apple-border/40 hover:shadow-apple-md transition-all duration-300">
+              <div class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-apple-blue shadow-apple-sm mb-6">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-apple-text">Normalización ISO</h3>
+              <p class="mt-2.5 text-sm text-apple-secondary leading-relaxed">
+                Aplicación de estándares internacionales (ISO, DIN, UNE) en grosores de línea, simbología, formatos y rotulación para lectura universal.
+              </p>
+            </div>
+
+            <!-- Tarjeta 4 -->
+            <div class="reveal rounded-[24px] bg-apple-surface p-7 sm:p-8 border border-apple-border/40 hover:shadow-apple-md transition-all duration-300">
+              <div class="w-11 h-11 rounded-2xl bg-white flex items-center justify-center text-apple-blue shadow-apple-sm mb-6">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                  <polyline points="2 17 12 22 22 17"/>
+                  <polyline points="2 12 12 17 22 12"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-apple-text">Rigor Metodológico</h3>
+              <p class="mt-2.5 text-sm text-apple-secondary leading-relaxed">
+                Disciplina en el trazado geométrico limpio, jerarquía visual de planos y documentación ordenada desde el boceto inicial hasta el plano final.
+              </p>
+            </div>
+          </div>
+
+          <!-- Vista Previa Rápida de Proyectos Destacados en Inicio -->
+          <div class="mt-24 pt-16 border-t border-apple-border/60 reveal">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-widest text-apple-secondary mb-2">Archivo Seleccionado</p>
+                <h3 class="text-2xl sm:text-4xl font-semibold tracking-tight text-apple-text">Láminas y planos recientes</h3>
+              </div>
+              <button onclick="navigateTo('galeria')" class="inline-flex items-center gap-1.5 text-sm font-medium text-apple-blue hover:underline">
+                <span>Ver galería completa</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+            <div id="home-featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-7">
+              <!-- Se rellena dinámicamente desde IndexedDB -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VENTANA 2: NOSOTROS                                                 -->
+    <!-- =================================================================== -->
+    <section id="view-nosotros" class="view-section">
+      <div class="py-16 sm:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <!-- Encabezado Editorial -->
+          <div class="max-w-3xl reveal">
+            <p class="text-xs font-semibold uppercase tracking-widest text-apple-blue mb-3">Identidad y Propósito</p>
+            <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight text-apple-text leading-tight">
+              Sobre nosotros
+            </h1>
+            <p class="mt-6 text-lg sm:text-xl text-apple-secondary leading-relaxed">
+              Este portafolio nace como un espacio dedicado a documentar, preservar y compartir la evolución en el aprendizaje y dominio del dibujo técnico: donde la geometría exacta se encuentra con la sensibilidad estética.
+            </p>
+          </div>
+
+          <!-- Bloque Visual 1: El Proceso y el Aprendizaje (Texto + Composición Vectorial de Instrumentos) -->
+          <div class="mt-16 sm:mt-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center reveal">
+            <div class="lg:col-span-6 space-y-5">
+              <span class="inline-block text-xs font-mono text-apple-secondary bg-apple-surface px-3 py-1 rounded-full">01 // FILOSOFÍA DE TRABAJO</span>
+              <h2 class="text-2xl sm:text-4xl font-semibold tracking-tight text-apple-text">
+                Cada trazo cuenta una historia de disciplina y claridad.
+              </h2>
+              <p class="text-base text-apple-secondary leading-relaxed">
+                El aprendizaje del dibujo técnico exige paciencia, observación analítica y respeto por la proporción. A través de cada lámina —desde los primeros trazados fundamentales con escuadra y cartabón hasta complejas perspectivas axonométricas y planos arquitectónicos— buscamos reflejar una mejora continua.
+              </p>
+              <p class="text-base text-apple-secondary leading-relaxed">
+                Organizamos cada ejercicio, plano y documento técnico como una pieza de archivo profesional, facilitando tanto la consulta académica como la presentación de soluciones gráficas de alta calidad.
+              </p>
+              
+              <!-- Métricas / Pilares sutiles -->
+              <div class="pt-4 grid grid-cols-3 gap-4 border-t border-apple-border/60">
+                <div>
+                  <span class="block text-2xl sm:text-3xl font-semibold text-apple-text">100%</span>
+                  <span class="text-xs text-apple-secondary">Rigor Geométrico</span>
+                </div>
+                <div>
+                  <span class="block text-2xl sm:text-3xl font-semibold text-apple-text">8</span>
+                  <span class="text-xs text-apple-secondary">Áreas Técnicas</span>
+                </div>
+                <div>
+                  <span class="block text-2xl sm:text-3xl font-semibold text-apple-text">ISO</span>
+                  <span class="text-xs text-apple-secondary">Estándar Gráfico</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ilustración Estudio de Instrumentos Técnicos (Compás, Escuadra, Escalímetro, Portaminas) -->
+            <div class="lg:col-span-6">
+              <div class="rounded-[28px] bg-apple-surface border border-apple-border/60 p-6 sm:p-10 shadow-apple-md">
+                <svg viewBox="0 0 560 400" class="w-full h-auto" role="img" aria-label="Composición de instrumentos de dibujo técnico: escuadra, compás, escalímetro y portaminas">
+                  <!-- Fondo retícula -->
+                  <rect x="10" y="10" width="540" height="380" rx="16" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1" />
+                  
+                  <!-- Escuadra de 45 grados -->
+                  <g transform="translate(55, 50)">
+                    <polygon points="0,0 240,240 0,240" fill="#F5F5F7" fill-opacity="0.85" stroke="#1D1D1F" stroke-width="1.8" stroke-linejoin="round" />
+                    <polygon points="36,88 152,204 36,204" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="1.2" stroke-linejoin="round" />
+                    <!-- Marcas milimetradas en base de escuadra -->
+                    <g stroke="#6E6E73" stroke-width="1">
+                      <line x1="20" y1="240" x2="20" y2="232" />
+                      <line x1="40" y1="240" x2="40" y2="228" />
+                      <line x1="60" y1="240" x2="60" y2="232" />
+                      <line x1="80" y1="240" x2="80" y2="228" />
+                      <line x1="100" y1="240" x2="100" y2="232" />
+                      <line x1="120" y1="240" x2="120" y2="228" />
+                      <line x1="140" y1="240" x2="140" y2="232" />
+                      <line x1="160" y1="240" x2="160" y2="228" />
+                      <line x1="180" y1="240" x2="180" y2="232" />
+                      <line x1="200" y1="240" x2="200" y2="228" />
+                    </g>
+                    <text x="45" y="222" font-family="JetBrains Mono" font-size="9" fill="#6E6E73">45° / 90° PRECISION</text>
+                  </g>
+
+                  <!-- Construcciones de Compás (Arcos geométricos) -->
+                  <g transform="translate(365, 165)">
+                    <circle cx="0" cy="0" r="95" fill="none" stroke="#0071E3" stroke-width="1" stroke-dasharray="5 4" />
+                    <circle cx="0" cy="0" r="62" fill="none" stroke="#1D1D1F" stroke-width="1.2" />
+                    <line x1="-110" y1="0" x2="110" y2="0" stroke="#0071E3" stroke-width="0.8" />
+                    <line x1="0" y1="-110" x2="0" y2="110" stroke="#0071E3" stroke-width="0.8" />
+                    
+                    <!-- Compás estilizado -->
+                    <g transform="rotate(-18)">
+                      <rect x="-4" y="-92" width="8" height="22" rx="2" fill="#1D1D1F" />
+                      <circle cx="0" cy="-64" r="9" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="2" />
+                      <line x1="-5" y1="-57" x2="-36" y2="55" stroke="#1D1D1F" stroke-width="3.5" stroke-linecap="round" />
+                      <line x1="5" y1="-57" x2="36" y2="55" stroke="#1D1D1F" stroke-width="3.5" stroke-linecap="round" />
+                      <!-- Aguja y mina -->
+                      <line x1="-36" y1="55" x2="-41" y2="74" stroke="#6E6E73" stroke-width="1.5" />
+                      <line x1="36" y1="55" x2="41" y2="74" stroke="#0071E3" stroke-width="2" />
+                      <!-- Tornillo de ajuste central -->
+                      <line x1="-22" y1="0" x2="22" y2="0" stroke="#6E6E73" stroke-width="1.8" />
+                      <rect x="-4" y="-5" width="8" height="10" rx="1" fill="#0071E3" />
+                    </g>
+                  </g>
+
+                  <!-- Portaminas Técnico (Abajo) -->
+                  <g transform="translate(95, 332)">
+                    <rect x="0" y="0" width="330" height="12" rx="3" fill="#1D1D1F" />
+                    <rect x="240" y="0" width="45" height="12" fill="#0071E3" />
+                    <polygon points="330,0 358,6 330,12" fill="#D2D2D7" stroke="#1D1D1F" stroke-width="1" />
+                    <line x1="358" y1="6" x2="372" y2="6" stroke="#1D1D1F" stroke-width="1.5" />
+                    <text x="16" y="9" font-family="JetBrains Mono" font-size="7.5" fill="#FFFFFF">DRAFTING PENCIL 0.5 MM HB</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque Visual 2: Nuestra Visión & Nuestro Objetivo (Tarjetas Apple Style) -->
+          <div class="mt-20 sm:mt-28 grid grid-cols-1 md:grid-cols-2 gap-8 reveal">
+            
+            <!-- Tarjeta: Nuestra Visión -->
+            <div class="rounded-[28px] bg-apple-surface p-8 sm:p-12 border border-apple-border/60 flex flex-col justify-between hover:shadow-apple-md transition-all duration-300">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-white text-apple-text flex items-center justify-center shadow-apple-sm mb-8">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </div>
+                <span class="text-xs font-mono uppercase tracking-wider text-apple-blue">Proyección a futuro</span>
+                <h3 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-apple-text">
+                  Nuestra visión
+                </h3>
+                <p class="mt-4 text-base text-apple-secondary leading-relaxed">
+                  Consolidar un referente digital de excelencia gráfica donde la técnica tradicional y las herramientas contemporáneas convivan en armonía. Aspiramos a inspirar pasión por el diseño estructural, demostrando que la precisión técnica es también una forma elevada de expresión creativa.
+                </p>
+              </div>
+              <div class="mt-8 pt-6 border-t border-apple-border/60 flex items-center gap-3 text-xs font-medium text-apple-text">
+                <span class="w-2 h-2 rounded-full bg-apple-blue"></span>
+                <span>Creatividad · Claridad Visual · Innovación Técnica</span>
+              </div>
+            </div>
+
+            <!-- Tarjeta: Nuestro Objetivo -->
+            <div class="rounded-[28px] bg-apple-text text-white p-8 sm:p-12 flex flex-col justify-between shadow-apple-lg">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-white/10 text-white flex items-center justify-center mb-8">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="6"/>
+                    <circle cx="12" cy="12" r="2"/>
+                  </svg>
+                </div>
+                <span class="text-xs font-mono uppercase tracking-wider text-[#64D2FF]">Compromiso académico y profesional</span>
+                <h3 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+                  Nuestro objetivo
+                </h3>
+                <p class="mt-4 text-base text-[#A1A1A6] leading-relaxed">
+                  Sistematizar, presentar y compartir proyectos de dibujo técnico con estándares de galería profesional. Cada plano, construcción geométrica y documento PDF publicado busca evidenciar dedicación, dominio técnico y capacidad para resolver problemas espaciales con exactitud.
+                </p>
+              </div>
+              <div class="mt-8 pt-6 border-t border-white/15 flex items-center gap-3 text-xs font-medium text-white/90">
+                <span class="w-2 h-2 rounded-full bg-[#64D2FF]"></span>
+                <span>Aprendizaje Continuo · Precisión · Dedicación</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bloque Visual 3: Técnicas y Procesos -->
+          <div class="mt-20 sm:mt-28 rounded-[28px] bg-apple-surface border border-apple-border/60 p-8 sm:p-12 reveal">
+            <div class="max-w-2xl mb-10">
+              <h3 class="text-2xl sm:text-3xl font-semibold tracking-tight text-apple-text">Metodología en 3 etapas</h3>
+              <p class="mt-2 text-sm sm:text-base text-apple-secondary">El proceso detrás de cada proyecto publicado en este portafolio.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div class="bg-white rounded-2xl p-6 border border-apple-border/40">
+                <span class="font-mono text-xs text-apple-blue font-semibold">ETAPA 01</span>
+                <h4 class="mt-2 text-lg font-semibold text-apple-text">Análisis y Bocetado</h4>
+                <p class="mt-2 text-sm text-apple-secondary leading-relaxed">Estudio de proporciones, vistas principales, selección de escala adecuada y trazado auxiliar con líneas guía finas.</p>
+              </div>
+              <div class="bg-white rounded-2xl p-6 border border-apple-border/40">
+                <span class="font-mono text-xs text-apple-blue font-semibold">ETAPA 02</span>
+                <h4 class="mt-2 text-lg font-semibold text-apple-text">Trazado y Valoración</h4>
+                <p class="mt-2 text-sm text-apple-secondary leading-relaxed">Definición de aristas vistas, ocultas y ejes mediante jerarquía de grosores normalizados y construcciones geométricas limpias.</p>
+              </div>
+              <div class="bg-white rounded-2xl p-6 border border-apple-border/40">
+                <span class="font-mono text-xs text-apple-blue font-semibold">ETAPA 03</span>
+                <h4 class="mt-2 text-lg font-semibold text-apple-text">Acotación y Archivo Digital</h4>
+                <p class="mt-2 text-sm text-apple-secondary leading-relaxed">Incorporación de cotas, cajetín técnico y digitalización en alta resolución e informe PDF listo para consulta.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VENTANA 3: GALERÍA PÚBLICA                                          -->
+    <!-- =================================================================== -->
+    <section id="view-galeria" class="view-section">
+      <div class="py-14 sm:py-20 bg-white min-h-[85vh]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <!-- Encabezado de Galería -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-apple-border/60">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-widest text-apple-blue mb-2">Archivo Técnico</p>
+              <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-apple-text">
+                Galería de Proyectos
+              </h1>
+              <p class="mt-3 text-base text-apple-secondary max-w-2xl">
+                Explora láminas, planos arquitectónicos, construcciones geométricas y documentos PDF técnicos organizados por especialidad.
+              </p>
+            </div>
+
+            <!-- Buscador limpio estilo Apple -->
+            <div class="w-full lg:w-80">
+              <div class="relative">
+                <svg class="w-4 h-4 text-apple-secondary absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input 
+                  type="text" 
+                  id="gallery-search-input" 
+                  oninput="renderGallery()"
+                  placeholder="Buscar plano o proyecto..." 
+                  class="w-full pl-10 pr-4 py-2.5 rounded-full bg-apple-surface border border-transparent focus:border-apple-blue focus:bg-white text-sm text-apple-text placeholder-apple-secondary outline-none transition-all"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtros de Categorías (Píldoras estilo Apple) -->
+          <div class="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="category-filters" role="tablist" aria-label="Filtrar proyectos por categoría">
+            <!-- Botones generados dinámicamente -->
+          </div>
+
+          <!-- Contador de resultados -->
+          <div class="mt-4 mb-6 flex items-center justify-between text-xs text-apple-secondary">
+            <span id="gallery-count-label">Mostrando proyectos publicados</span>
+            <span class="font-mono">Haz clic en una tarjeta para ampliar o ver PDF</span>
+          </div>
+
+          <!-- Cuadrícula de Proyectos -->
+          <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- Tarjetas generadas dinámicamente -->
+          </div>
+
+          <!-- Estado vacío si no hay resultados -->
+          <div id="gallery-empty" class="hidden py-20 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-apple-surface mx-auto flex items-center justify-center text-apple-secondary mb-4">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-apple-text">No se encontraron proyectos</h3>
+            <p class="mt-1 text-sm text-apple-secondary">Prueba con otra categoría o término de búsqueda.</p>
+            <button onclick="resetGalleryFilters()" class="mt-4 px-5 py-2 rounded-full bg-apple-surface text-xs font-medium text-apple-text hover:bg-apple-border/50 transition-colors">
+              Ver todos los proyectos
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VENTANA PRIVADA: PANEL DE ADMINISTRACIÓN ("MIS PROYECTOS")          -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="view-section">
+      <div class="py-12 sm:py-16 bg-apple-surface min-h-[88vh]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <!-- PANTALLA DE INICIO DE SESIÓN (SI NO ESTÁ AUTENTICADO) -->
+          <div id="admin-login-box" class="max-w-md mx-auto my-12 bg-white rounded-[28px] p-8 sm:p-10 border border-apple-border/60 shadow-apple-lg">
+            <div class="w-12 h-12 rounded-2xl bg-apple-text text-white flex items-center justify-center mx-auto mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h2 class="text-2xl font-semibold text-center text-apple-text">Mis Proyectos</h2>
+            <p class="mt-2 text-sm text-center text-apple-secondary">
+              Área privada de administración. Ingresa tu contraseña para gestionar la carpeta <code class="font-mono text-xs bg-apple-surface px-1.5 py-0.5 rounded">/proyectos</code>.
+            </p>
+
+            <form onsubmit="handleAdminLogin(event)" class="mt-7 space-y-4">
+              <div>
+                <label for="admin-password-input" class="block text-xs font-medium text-apple-text mb-1.5">Contraseña de acceso</label>
+                <input 
+                  type="password" 
+                  id="admin-password-input" 
+                  required
+                  placeholder="••••••••"
+                  class="w-full px-4 py-3 rounded-xl bg-apple-surface border border-apple-border/60 focus:border-apple-blue focus:bg-white text-sm outline-none transition-all"
+                />
+              </div>
+              <p id="login-error-msg" class="hidden text-xs text-red-600 font-medium"></p>
+              <button type="submit" class="w-full py-3 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white font-medium text-sm transition-all shadow-apple-sm">
+                Desbloquear panel
+              </button>
+            </form>
+
+            <!-- Nota informativa con contraseña de acceso inicial -->
+            <div class="mt-6 pt-5 border-t border-apple-border/50 text-center">
+              <p class="text-xs text-apple-secondary">
+                Contraseña predeterminada: <span class="font-mono font-semibold text-apple-text select-all bg-apple-surface px-2 py-0.5 rounded">admin2026</span>
+              </p>
+              <p class="text-[11px] text-apple-secondary mt-1">(Puedes cambiarla dentro de Configuración una vez dentro)</p>
+            </div>
+          </div>
+
+          <!-- PANEL DE ADMINISTRACIÓN DESBLOQUEADO -->
+          <div id="admin-dashboard" class="hidden space-y-8">
+            
+            <!-- Cabecera del Panel -->
+            <div class="bg-white rounded-[24px] p-6 sm:p-8 border border-apple-border/60 shadow-apple-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Almacenamiento Persistente Activo
+                  </span>
+                  <span class="text-xs font-mono text-apple-secondary">/proyectos</span>
+                </div>
+                <h1 class="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-apple-text">Panel de Administración</h1>
+                <p class="text-sm text-apple-secondary mt-1">Sube láminas, portadas y documentos PDF. Los cambios se sincronizan automáticamente con la galería pública.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openProjectFormModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white text-sm font-medium transition-all shadow-apple-sm">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Nuevo proyecto</span>
+                </button>
+                <button onclick="handleAdminLogout()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-apple-surface hover:bg-apple-border/40 text-apple-text text-xs font-medium transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pestañas internas del Panel: 1) Gestión de Proyectos, 2) Explorador de Carpeta /proyectos, 3) Seguridad -->
+            <div class="flex items-center gap-2 border-b border-apple-border/60 pb-3 overflow-x-auto no-scrollbar">
+              <button onclick="switchAdminTab('projects')" id="tab-admin-projects" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-apple-text text-white transition-all">
+                Gestión de Proyectos (<span id="stat-total-projects">0</span>)
+              </button>
+              <button onclick="switchAdminTab('folders')" id="tab-admin-folders" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-apple-secondary hover:text-apple-text border border-apple-border/50 transition-all">
+                Carpeta /proyectos (Explorador)
+              </button>
+              <button onclick="switchAdminTab('settings')" id="tab-admin-settings" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-apple-secondary hover:text-apple-text border border-apple-border/50 transition-all">
+                Seguridad y Contraseña
+              </button>
+            </div>
+
+            <!-- SUB-VISTA A: TABLA / TARJETAS DE GESTIÓN DE PROYECTOS -->
+            <div id="admin-subview-projects" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="admin-projects-list">
+                <!-- Se genera dinámicamente -->
+              </div>
+            </div>
+
+            <!-- SUB-VISTA B: EXPLORADOR REAL DE LA CARPETA /proyectos -->
+            <div id="admin-subview-folders" class="hidden">
+              <div class="bg-white rounded-[24px] border border-apple-border/60 overflow-hidden shadow-apple-sm">
+                <!-- Barra de ruta estilo Finder de macOS -->
+                <div class="bg-[#FBFBFD] px-6 py-4 border-b border-apple-border/60 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-2 text-xs font-mono">
+                    <svg class="w-4 h-4 text-apple-blue" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                    <span class="text-apple-secondary">Almacenamiento raíz:</span>
+                    <span id="finder-current-path" class="font-semibold text-apple-text">/proyectos/portadas</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="selectFolderView('portadas')" id="folder-btn-portadas" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-apple-blue text-white transition-colors">/portadas</button>
+                    <button onclick="selectFolderView('imagenes')" id="folder-btn-imagenes" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-apple-surface text-apple-text hover:bg-apple-border/40 transition-colors">/imagenes</button>
+                    <button onclick="selectFolderView('documentos-pdf')" id="folder-btn-documentos-pdf" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-apple-surface text-apple-text hover:bg-apple-border/40 transition-colors">/documentos-pdf</button>
+                  </div>
+                </div>
+
+                <!-- Lista de archivos en la subcarpeta seleccionada -->
+                <div class="p-6">
+                  <div id="finder-files-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Archivos renderizados dinámicamente -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-VISTA C: CONFIGURACIÓN DE CONTRASEÑA -->
+            <div id="admin-subview-settings" class="hidden">
+              <div class="max-w-lg bg-white rounded-[24px] p-6 sm:p-8 border border-apple-border/60 shadow-apple-sm">
+                <h3 class="text-lg font-semibold text-apple-text">Cambiar contraseña del panel</h3>
+                <p class="mt-1 text-sm text-apple-secondary">Actualiza la clave de acceso privada para administrar tus proyectos.</p>
+                <form onsubmit="handleChangePassword(event)" class="mt-6 space-y-4">
+                  <div>
+                    <label class="block text-xs font-medium text-apple-text mb-1">Nueva contraseña (mín. 4 caracteres)</label>
+                    <input type="password" id="new-admin-password" required minlength="4" placeholder="Escribe la nueva contraseña" class="w-full px-4 py-2.5 rounded-xl bg-apple-surface border border-apple-border/60 focus:border-apple-blue focus:bg-white text-sm outline-none" />
+                  </div>
+                  <button type="submit" class="px-6 py-2.5 rounded-full bg-apple-text text-white text-xs font-medium hover:bg-apple-blue transition-colors">
+                    Guardar nueva contraseña
+                  </button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: FORMULARIO CREAR / EDITAR PROYECTO (CON PREVISUALIZACIÓN)    -->
+  <!-- ===================================================================== -->
+  <div id="project-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-[28px] w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-apple-lg border border-apple-border/60 p-6 sm:p-8 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-apple-border/60">
+        <div>
+          <span class="text-[11px] font-mono text-apple-blue uppercase">Carpeta /proyectos</span>
+          <h2 id="form-modal-title" class="text-xl sm:text-2xl font-semibold text-apple-text">Nuevo Proyecto Técnico</h2>
+        </div>
+        <button onclick="closeProjectFormModal()" class="w-9 h-9 rounded-full bg-apple-surface hover:bg-apple-border/50 flex items-center justify-center text-apple-text transition-colors" aria-label="Cerrar">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="project-crud-form" onsubmit="handleSaveProject(event)" class="mt-6 space-y-5">
+        <input type="hidden" id="edit-project-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Título -->
+          <div>
+            <label class="block text-xs font-medium text-apple-text mb-1.5">Título del proyecto *</label>
+            <input type="text" id="proj-title" required placeholder="Ej. Planta Arquitectónica Casa Minimal" class="w-full px-4 py-2.5 rounded-xl bg-apple-surface border border-apple-border/60 focus:border-apple-blue focus:bg-white text-sm outline-none" />
+          </div>
+
+          <!-- Categoría -->
+          <div>
+            <label class="block text-xs font-medium text-apple-text mb-1.5">Categoría *</label>
+            <select id="proj-category" required class="w-full px-4 py-2.5 rounded-xl bg-apple-surface border border-apple-border/60 focus:border-apple-blue focus:bg-white text-sm outline-none">
+              <option value="Trazados geométricos">Trazados geométricos</option>
+              <option value="Tipos de líneas">Tipos de líneas</option>
+              <option value="Construcciones geométricas">Construcciones geométricas</option>
+              <option value="Proyecciones">Proyecciones</option>
+              <option value="Dibujo arquitectónico">Dibujo arquitectónico</option>
+              <option value="Perspectivas">Perspectivas</option>
+              <option value="Planos técnicos">Planos técnicos</option>
+              <option value="Otros proyectos">Otros proyectos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <label class="block text-xs font-medium text-apple-text mb-1.5">Descripción técnica *</label>
+          <textarea id="proj-description" rows="3" required placeholder="Describe la escala, normativa utilizada, instrumentos, sistema de proyección o detalles constructivos..." class="w-full px-4 py-2.5 rounded-xl bg-apple-surface border border-apple-border/60 focus:border-apple-blue focus:bg-white text-sm outline-none"></textarea>
+        </div>
+
+        <!-- Subida de Archivos Reales a las Subcarpetas -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          
+          <!-- 1. Imagen de Portada (/proyectos/portadas) -->
+          <div class="rounded-2xl bg-apple-surface p-4 border border-apple-border/50">
+            <span class="block text-[11px] font-mono text-apple-secondary mb-1">/proyectos/portadas</span>
+            <label class="block text-xs font-semibold text-apple-text mb-2">Imagen de portada *</label>
+            <input type="file" id="file-cover" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onchange="previewUploadFile(event, 'cover')" class="block w-full text-xs text-apple-secondary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-white file:text-apple-text hover:file:bg-apple-blue hover:file:text-white cursor-pointer" />
+            <div id="preview-box-cover" class="mt-3 h-28 rounded-xl bg-white border border-apple-border/40 flex items-center justify-center overflow-hidden">
+              <span class="text-[11px] text-apple-secondary">Vista previa portada</span>
+            </div>
+          </div>
+
+          <!-- 2. Imagen Principal / Lámina (/proyectos/imagenes) -->
+          <div class="rounded-2xl bg-apple-surface p-4 border border-apple-border/50">
+            <span class="block text-[11px] font-mono text-apple-secondary mb-1">/proyectos/imagenes</span>
+            <label class="block text-xs font-semibold text-apple-text mb-2">Lámina / Plano (Opcional)</label>
+            <input type="file" id="file-image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onchange="previewUploadFile(event, 'image')" class="block w-full text-xs text-apple-secondary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-white file:text-apple-text hover:file:bg-apple-blue hover:file:text-white cursor-pointer" />
+            <div id="preview-box-image" class="mt-3 h-28 rounded-xl bg-white border border-apple-border/40 flex items-center justify-center overflow-hidden">
+              <span class="text-[11px] text-apple-secondary text-center px-2">Si se omite, se usará la portada</span>
+            </div>
+          </div>
+
+          <!-- 3. Documento PDF (/proyectos/documentos-pdf) -->
+          <div class="rounded-2xl bg-apple-surface p-4 border border-apple-border/50">
+            <span class="block text-[11px] font-mono text-apple-secondary mb-1">/proyectos/documentos-pdf</span>
+            <label class="block text-xs font-semibold text-apple-text mb-2">Documento PDF (Opcional)</label>
+            <input type="file" id="file-pdf" accept=".pdf,application/pdf" onchange="previewUploadFile(event, 'pdf')" class="block w-full text-xs text-apple-secondary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-white file:text-apple-text hover:file:bg-apple-blue hover:file:text-white cursor-pointer" />
+            <div id="preview-box-pdf" class="mt-3 h-28 rounded-xl bg-white border border-apple-border/40 flex flex-col items-center justify-center p-2 text-center overflow-hidden">
+              <span class="text-[11px] text-apple-secondary">Sin PDF adjunto</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Estado de Publicación -->
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-apple-surface border border-apple-border/50">
+          <div>
+            <span class="block text-sm font-medium text-apple-text">Publicar inmediatamente en la galería</span>
+            <span class="text-xs text-apple-secondary">Si está desactivado, se guardará como borrador oculto en tu panel.</span>
+          </div>
+          <label class="apple-switch">
+            <input type="checkbox" id="proj-published" checked />
+            <span class="apple-slider"></span>
+          </label>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-apple-border/60">
+          <button type="button" onclick="closeProjectFormModal()" class="px-5 py-2.5 rounded-full bg-apple-surface text-apple-text text-sm font-medium hover:bg-apple-border/40 transition-colors">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-save-project" class="px-7 py-2.5 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white text-sm font-medium transition-all shadow-apple-sm">
+            Guardar proyecto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: VISTA AMPLIADA DE PROYECTO (IMAGEN ALTA CALIDAD + VISOR PDF) -->
+  <!-- ===================================================================== -->
+  <div id="project-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-[28px] w-full max-w-6xl max-h-[94vh] flex flex-col shadow-apple-lg border border-apple-border/60 overflow-hidden my-auto">
+      
+      <!-- Barra superior del Lightbox -->
+      <div class="px-5 sm:px-8 py-4 bg-[#FBFBFD] border-b border-apple-border/60 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="viewer-category-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-apple-blue/10 text-apple-blue">Categoría</span>
+          <span id="viewer-date" class="text-xs font-mono text-apple-secondary">Fecha</span>
+        </div>
+
+        <!-- Selector de Vista: Imagen / Lámina vs Documento PDF -->
+        <div class="flex items-center gap-2 bg-apple-surface p-1 rounded-full border border-apple-border/50" id="viewer-mode-switcher">
+          <button onclick="switchViewerTab('image')" id="viewer-tab-image" class="px-4 py-1.5 rounded-full text-xs font-medium bg-white text-apple-text shadow-apple-sm transition-all">
+            Plano / Imagen HD
+          </button>
+          <button onclick="switchViewerTab('pdf')" id="viewer-tab-pdf" class="hidden px-4 py-1.5 rounded-full text-xs font-medium text-apple-secondary hover:text-apple-text transition-all">
+            Documento PDF
+          </button>
+        </div>
+
+        <button onclick="closeProjectViewer()" class="w-9 h-9 rounded-full bg-apple-surface hover:bg-apple-border/60 flex items-center justify-center text-apple-text transition-colors" aria-label="Cerrar vista ampliada">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo Principal del Visor -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        
+        <!-- Área Visual (Imagen con Zoom o Visor PDF embebido) -->
+        <div class="lg:col-span-8 bg-[#F5F5F7] p-4 sm:p-6 flex flex-col items-center justify-center min-h-[360px] sm:min-h-[520px] relative">
+          
+          <!-- Vista de Imagen en Alta Calidad -->
+          <div id="viewer-image-container" class="w-full h-full flex flex-col items-center justify-center">
+            <div class="relative overflow-auto max-h-[65vh] w-full flex items-center justify-center rounded-2xl bg-white border border-apple-border/50 p-2 shadow-apple-sm">
+              <img id="viewer-main-img" src="" alt="Vista ampliada del plano" class="max-w-full max-h-[62vh] object-contain transition-transform duration-300 origin-center cursor-zoom-in" onclick="toggleImageZoom()" />
+            </div>
+            <div class="mt-3 flex items-center gap-3 text-xs text-apple-secondary">
+              <button onclick="toggleImageZoom()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-apple-border/60 text-apple-text hover:border-apple-blue transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                <span id="zoom-label">Ampliar detalle (Zoom)</span>
+              </button>
+              <a id="download-image-link" href="#" download="plano-tecnico.png" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-apple-border/60 text-apple-text hover:border-apple-blue transition-colors">
+                <span>Descargar imagen</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Vista de Documento PDF Integrado dentro de la misma página -->
+          <div id="viewer-pdf-container" class="hidden w-full h-full flex-col">
+            <iframe id="viewer-pdf-frame" src="" title="Visor de documento PDF técnico" class="w-full h-[64vh] rounded-2xl border border-apple-border/60 bg-white shadow-apple-sm"></iframe>
+            <div class="mt-3 flex items-center justify-between text-xs text-apple-secondary">
+              <span id="viewer-pdf-filename" class="font-mono">documento.pdf</span>
+              <a id="download-pdf-link" href="#" download="documento-tecnico.pdf" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-apple-blue text-white font-medium hover:bg-apple-blueHover transition-colors">
+                Descargar PDF
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Columna de Información Técnica del Proyecto -->
+        <div class="lg:col-span-4 p-6 sm:p-8 bg-white border-t lg:border-t-0 lg:border-l border-apple-border/60 flex flex-col justify-between">
+          <div>
+            <h2 id="viewer-title" class="text-2xl font-semibold tracking-tight text-apple-text leading-snug">Título del Proyecto</h2>
+            <p id="viewer-description" class="mt-4 text-sm text-apple-secondary leading-relaxed whitespace-pre-line">
+              Descripción detallada del proyecto.
+            </p>
+
+            <!-- Metadatos de Archivo en /proyectos -->
+            <div class="mt-6 pt-6 border-t border-apple-border/60 space-y-3">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-apple-text">Ficha de Archivo</h4>
+              <div class="bg-apple-surface rounded-xl p-3.5 space-y-2 text-xs font-mono">
+                <div class="flex justify-between gap-2">
+                  <span class="text-apple-secondary">Portada:</span>
+                  <span id="meta-cover-path" class="text-apple-text truncate">/proyectos/portadas/...</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-apple-secondary">Lámina:</span>
+                  <span id="meta-image-path" class="text-apple-text truncate">/proyectos/imagenes/...</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-apple-secondary">PDF:</span>
+                  <span id="meta-pdf-path" class="text-apple-text truncate">No adjunto</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-apple-border/60">
+            <button id="viewer-quick-pdf-btn" onclick="switchViewerTab('pdf')" class="hidden w-full py-3 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white text-sm font-medium transition-all shadow-apple-sm mb-2.5">
+              Abrir Documento PDF Adjunto
+            </button>
+            <button onclick="closeProjectViewer()" class="w-full py-2.5 rounded-full bg-apple-surface hover:bg-apple-border/50 text-apple-text text-xs font-medium transition-colors">
+              Volver a la galería
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CONFIRMACIÓN PERSONALIZADA (SIN USAR window.confirm)         -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[24px] max-w-sm w-full p-6 shadow-apple-lg border border-apple-border/60 text-center">
+      <h3 class="text-lg font-semibold text-apple-text" id="confirm-modal-title">¿Eliminar proyecto?</h3>
+      <p class="mt-2 text-sm text-apple-secondary" id="confirm-modal-msg">Esta acción eliminará el proyecto y sus archivos asociados de /proyectos.</p>
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-full bg-apple-surface text-xs font-medium text-apple-text hover:bg-apple-border/50 transition-colors">Cancelar</button>
+        <button id="confirm-modal-accept" class="flex-1 py-2.5 rounded-full bg-red-600 text-xs font-medium text-white hover:bg-red-700 transition-colors">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NOTIFICACIÓN FLOTANTE (TOAST ESTILO APPLE)                            -->
+  <!-- ===================================================================== -->
+  <div id="apple-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div class="px-5 py-3 rounded-full bg-apple-text/95 text-white text-xs sm:text-sm font-medium shadow-apple-lg backdrop-blur-md flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+      <span id="toast-message">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOTÓN FLOTANTE VOLVER ARRIBA                                          -->
+  <!-- ===================================================================== -->
+  <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Volver arriba" class="fixed bottom-6 right-6 z-30 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-apple-border/70 text-apple-text shadow-apple-md hover:bg-apple-text hover:text-white transition-all duration-300 opacity-0 pointer-events-none flex items-center justify-center">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- PIE DE PÁGINA ELEGANTE ESTILO APPLE                                   -->
+  <!-- ===================================================================== -->
+  <footer class="bg-apple-surface border-t border-apple-border/60 text-apple-secondary">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-apple-border/60">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 text-apple-text font-semibold text-base">
+            <span>TRAZO & PRECISIÓN</span>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-apple-secondary max-w-md leading-relaxed">
+            Portafolio digital dedicado al arte y la técnica de la representación gráfica. Planos arquitectónicos, geometría descriptiva, proyecciones y normalización técnica.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold text-apple-text uppercase tracking-wider mb-3">Navegación</h4>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><button onclick="navigateTo('inicio')" class="hover:text-apple-text transition-colors">Inicio</button></li>
+            <li><button onclick="navigateTo('nosotros')" class="hover:text-apple-text transition-colors">Nosotros</button></li>
+            <li><button onclick="navigateTo('galeria')" class="hover:text-apple-text transition-colors">Galería de Proyectos</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold text-apple-text uppercase tracking-wider mb-3">Archivo Privado</h4>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><button onclick="navigateTo('admin')" class="hover:text-apple-blue transition-colors">Mis Proyectos (Admin)</button></li>
+            <li class="font-mono text-[11px] text-apple-secondary pt-1">Dir: /proyectos</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <p>© 2026 TRAZO & PRECISIÓN — Portafolio de Dibujo Técnico. Todos los derechos reservados.</p>
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="inline-flex items-center gap-1.5 font-medium text-apple-text hover:text-apple-blue transition-colors">
+          <span>Volver al inicio</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN, BASE DE DATOS INDEXEDDB Y GENERADOR DE EJEMPLOS -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * CATEGORÍAS OFICIALES DEL PORTAFOLIO
+     */
+    const CATEGORIES = [
+      'Todos',
+      'Trazados geométricos',
+      'Tipos de líneas',
+      'Construcciones geométricas',
+      'Proyecciones',
+      'Dibujo arquitectónico',
+      'Perspectivas',
+      'Planos técnicos',
+      'Otros proyectos'
+    ];
+
+    /**
+     * ESTADO GLOBAL DE LA APLICACIÓN
+     */
+    let db = null;
+    let allProjects = [];
+    let currentView = 'inicio';
+    let selectedCategory = 'Todos';
+    let isAdminAuthenticated = false;
+    let currentFolderTab = 'portadas';
+    let tempUploads = {
+      cover: null,
+      image: null,
+      pdf: null
+    };
+    let activeBlobUrls = [];
+    let isImageZoomed = false;
+
+    /**
+     * INICIALIZACIÓN DE INDEXEDDB (Base de datos persistente en el navegador)
+     * Simula y estructura la carpeta /proyectos con /portadas, /imagenes y /documentos-pdf
+     */
+    function initDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('TrazoPrecisionPortfolioDB', 1);
+
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains('projects')) {
+            database.createObjectStore('projects', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('settings')) {
+            database.createObjectStore('settings', { keyPath: 'key' });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+
+        request.onerror = (event) => {
+          console.error('Error al abrir IndexedDB:', event.target.error);
+          reject(event.target.error);
+        };
+      });
+    }
+
+    /**
+     * OPERACIONES CRUD EN INDEXEDDB
+     */
+    function dbGetAllProjects() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['projects'], 'readonly');
+        const store = tx.objectStore('projects');
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbSaveProject(projectObj) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['projects'], 'readwrite');
+        const store = tx.objectStore('projects');
+        const req = store.put(projectObj);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteProject(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['projects'], 'readwrite');
+        const store = tx.objectStore('projects');
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetSetting(key, defaultValue) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(['settings'], 'readonly');
+        const store = tx.objectStore('settings');
+        const req = store.get(key);
+        req.onsuccess = () => {
+          resolve(req.result ? req.result.value : defaultValue);
+        };
+        req.onerror = () => resolve(defaultValue);
+      });
+    }
+
+    function dbSetSetting(key, value) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['settings'], 'readwrite');
+        const store = tx.objectStore('settings');
+        const req = store.put({ key, value });
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /**
+     * GENERADOR DE LÁMINAS TÉCNICAS DE ALTA RESOLUCIÓN Y PDF REALES PARA EJEMPLOS INICIALES
+     */
+    function generateTechnicalDrawingDataURL(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo blanco puro y retícula milimetrada
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 1200, 800);
+
+      ctx.strokeStyle = 'rgba(0, 113, 227, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 40; x < 1160; x += 20) {
+        ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, 760); ctx.stroke();
+      }
+      for (let y = 40; y < 760; y += 20) {
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(1160, y); ctx.stroke();
+      }
+
+      // Marco normalizado A3
+      ctx.strokeStyle = '#1D1D1F';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(40, 40, 1120, 720);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(52, 52, 1096, 696);
+
+      // Cajetín técnico inferior derecho
+      ctx.fillStyle = '#F5F5F7';
+      ctx.fillRect(740, 648, 408, 100);
+      ctx.strokeStyle = '#1D1D1F';
+      ctx.strokeRect(740, 648, 408, 100);
+      ctx.beginPath();
+      ctx.moveTo(740, 682); ctx.lineTo(1148, 682);
+      ctx.moveTo(740, 715); ctx.lineTo(1148, 715);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1D1D1F';
+      ctx.font = '600 15px Inter, sans-serif';
+      ctx.fillText('TRAZO & PRECISIÓN — ARCHIVO TÉCNICO', 756, 670);
+      ctx.font = '13px monospace';
+      ctx.fillStyle = '#6E6E73';
+
+      if (type === 'arquitectonico') {
+        ctx.fillText('LÁMINA: PLANTA ARQUITECTÓNICA PABELLÓN', 756, 703);
+        ctx.fillText('ESCALA 1:50  |  COTAS EN MM  |  ISO 128', 756, 736);
+
+        // Dibujo de planta arquitectónica
+        ctx.strokeStyle = '#1D1D1F';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(180, 150, 720, 420);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(194, 164, 692, 392);
+
+        // Divisiones interiores y columnas
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(520, 164); ctx.lineTo(520, 340);
+        ctx.moveTo(520, 410); ctx.lineTo(520, 556);
+        ctx.moveTo(194, 360); ctx.lineTo(420, 360);
+        ctx.stroke();
+
+        // Ejes y cotas en azul técnico
+        ctx.strokeStyle = '#0071E3';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([12, 6, 3, 6]);
+        ctx.beginPath();
+        ctx.moveTo(140, 360); ctx.lineTo(940, 360);
+        ctx.moveTo(520, 110); ctx.lineTo(520, 600);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cotas
+        ctx.beginPath();
+        ctx.moveTo(180, 120); ctx.lineTo(900, 120);
+        ctx.moveTo(180, 110); ctx.lineTo(180, 135);
+        ctx.moveTo(900, 110); ctx.lineTo(900, 135);
+        ctx.stroke();
+        ctx.fillStyle = '#0071E3';
+        ctx.font = '600 16px monospace';
+        ctx.fillText('18.000 mm', 495, 112);
+
+      } else if (type === 'proyecciones') {
+        ctx.fillText('LÁMINA: SISTEMA DIÉDRICO Y VISTAS', 756, 703);
+        ctx.fillText('ESCALA 1:1   |  SISTEMA EUROPEO (ISO-E)', 756, 736);
+
+        // Línea de tierra y ejes
+        ctx.strokeStyle = '#0071E3';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(140, 390); ctx.lineTo(1040, 390);
+        ctx.moveTo(580, 100); ctx.lineTo(580, 660);
+        ctx.stroke();
+
+        // Alzado (Cuadrante superior izquierdo)
+        ctx.strokeStyle = '#1D1D1F';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(260, 170, 220, 160);
+        ctx.beginPath();
+        ctx.moveTo(260, 250); ctx.lineTo(370, 170);
+        ctx.stroke();
+
+        // Planta (Cuadrante inferior izquierdo)
+        ctx.strokeRect(260, 440, 220, 150);
+        ctx.strokeRect(310, 475, 120, 80);
+
+        // Perfil izquierdo (Cuadrante superior derecho)
+        ctx.strokeRect(660, 170, 150, 160);
+
+        // Líneas de proyección discontínuas
+        ctx.strokeStyle = '#6E6E73';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(260, 330); ctx.lineTo(260, 440);
+        ctx.moveTo(480, 330); ctx.lineTo(480, 440);
+        ctx.moveTo(480, 170); ctx.lineTo(660, 170);
+        ctx.moveTo(480, 330); ctx.lineTo(660, 330);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+      } else if (type === 'geometricas') {
+        ctx.fillText('LÁMINA: TANGENCIAS Y POLÍGONOS', 756, 703);
+        ctx.fillText('ESCALA 2:1   |  TRAZADO CON COMPÁS', 756, 736);
+
+        // Construcción geométrica de enlace y tangencias
+        ctx.strokeStyle = '#0071E3';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(380, 380, 190, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1D1D1F';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(380, 380, 130, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Hexágono inscrito
+        ctx.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const angle = (i * Math.PI) / 3;
+          const px = 380 + 130 * Math.cos(angle);
+          const py = 380 + 130 * Math.sin(angle);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Circunferencia tangente secundaria
+        ctx.beginPath();
+        ctx.arc(730, 380, 95, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rectas tangentes exteriores
+        ctx.strokeStyle = '#0071E3';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(380, 250); ctx.lineTo(730, 285);
+        ctx.moveTo(380, 510); ctx.lineTo(730, 475);
+        ctx.stroke();
+
+      } else {
+        ctx.fillText('LÁMINA: CONJUNTO MECÁNICO Y CORTE', 756, 703);
+        ctx.fillText('ESCALA 1:2   |  TOLERANCIAS ISO 2768', 756, 736);
+
+        // Pieza mecánica con sección rayada
+        ctx.strokeStyle = '#1D1D1F';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(240, 220, 560, 280);
+        ctx.fillStyle = '#F5F5F7';
+        ctx.fillRect(380, 220, 280, 280);
+        ctx.strokeRect(380, 220, 280, 280);
+
+        // Eje de revolución central
+        ctx.strokeStyle = '#0071E3';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([16, 5, 3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(180, 360); ctx.lineTo(860, 360);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cotas de diámetro
+        ctx.fillStyle = '#0071E3';
+        ctx.font = '600 16px monospace';
+        ctx.fillText('Ø 140.00 H7', 465, 200);
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * GENERADOR DE DOCUMENTO PDF REAL VÁLIDO (100% autocontenido) PARA EJEMPLOS
+     */
+    function generateMinimalTechnicalPDF(title, category, description) {
+      const cleanTitle = title.replace(/[^\x20-\x7E]/g, '');
+      const cleanCat = category.replace(/[^\x20-\x7E]/g, '');
+      const cleanDesc = description.replace(/[^\x20-\x7E]/g, '').substring(0, 85);
+
+      const contentStream = `BT
+/F1 18 Tf
+50 750 Td
+(TRAZO & PRECISION - FICHA TECNICA DE PROYECTO) Tj
+/F1 12 Tf
+0 -30 Td
+(Proyecto: ${cleanTitle}) Tj
+0 -20 Td
+(Categoria: ${cleanCat}) Tj
+0 -20 Td
+(Normativa: ISO 128 / DIN 406 - Escala Normalizada) Tj
+0 -35 Td
+(Resumen: ${cleanDesc}...) Tj
+0 -40 Td
+(Archivo almacenado en: /proyectos/documentos-pdf/) Tj
+ET
+0.8 w
+50 735 m 545 735 l S
+50 560 m 545 560 l S
+50 400 495 140 re S
+50 470 m 545 470 l S
+297 400 m 297 540 l S`;
+
+      const pdfStr = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 595 842] /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length ${contentStream.length} >> stream
+${contentStream}
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000229 00000 n 
+0000000297 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+${345 + contentStream.length}
+%%EOF`;
+
+      const blob = new Blob([pdfStr], { type: 'application/pdf' });
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    /**
+     * PRECARGA DE 4 PROYECTOS DE EJEMPLO SI LA BASE DE DATOS ESTÁ VACÍA
+     */
+    async function seedInitialProjectsIfEmpty() {
+      const existing = await dbGetAllProjects();
+      if (existing.length > 0) {
+        allProjects = existing;
+        return;
+      }
+
+      const imgArq = generateTechnicalDrawingDataURL('arquitectonico');
+      const imgProy = generateTechnicalDrawingDataURL('proyecciones');
+      const imgGeom = generateTechnicalDrawingDataURL('geometricas');
+      const imgMec = generateTechnicalDrawingDataURL('tecnico');
+
+      const pdfArq = await generateMinimalTechnicalPDF(
+        'Planta Arquitectonica Pabellon Modular',
+        'Dibujo arquitectónico',
+        'Distribucion espacial en escala 1:50 con acotacion continua y ejes estructurales.'
+      );
+      const pdfProy = await generateMinimalTechnicalPDF(
+        'Sistema Diedrico Ortogonal ISO-E',
+        'Proyecciones',
+        'Representacion en alzado, planta y perfil izquierdo con lineas auxiliares.'
+      );
+
+      const seeds = [
+        {
+          id: 'proj-seed-01',
+          title: 'Planta Arquitectónica — Pabellón Modular',
+          category: 'Dibujo arquitectónico',
+          description: 'Plano arquitectónico completo desarrollado a escala 1:50 bajo normativa ISO 128. Incluye distribución de espacios, muros de carga achurados, ejes estructurales y sistema de acotación continua en milímetros.',
+          published: true,
+          createdAt: '2026-03-15',
+          cover: {
+            name: 'portada-pabellon-modular.png',
+            path: '/proyectos/portadas/portada-pabellon-modular.png',
+            type: 'image/png',
+            size: '142 KB',
+            dataUrl: imgArq
+          },
+          image: {
+            name: 'lamina-planta-arquitectonica.png',
+            path: '/proyectos/imagenes/lamina-planta-arquitectonica.png',
+            type: 'image/png',
+            size: '142 KB',
+            dataUrl: imgArq
+          },
+          pdf: {
+            name: 'memoria-planta-arquitectonica.pdf',
+            path: '/proyectos/documentos-pdf/memoria-planta-arquitectonica.pdf',
+            type: 'application/pdf',
+            size: '48 KB',
+            dataUrl: pdfArq
+          }
+        },
+        {
+          id: 'proj-seed-02',
+          title: 'Proyecciones Ortogonales — Sistema Diédrico',
+          category: 'Proyecciones',
+          description: 'Estudio de vistas principales (alzado, planta y perfil izquierdo) de un volumen poliédrico truncado en sistema europeo (ISO-E), destacando aristas vistas, ocultas y correspondencia entre planos.',
+          published: true,
+          createdAt: '2026-03-22',
+          cover: {
+            name: 'portada-sistema-diedrico.png',
+            path: '/proyectos/portadas/portada-sistema-diedrico.png',
+            type: 'image/png',
+            size: '128 KB',
+            dataUrl: imgProy
+          },
+          image: {
+            name: 'lamina-vistas-diedricas.png',
+            path: '/proyectos/imagenes/lamina-vistas-diedricas.png',
+            type: 'image/png',
+            size: '128 KB',
+            dataUrl: imgProy
+          },
+          pdf: {
+            name: 'guia-proyecciones-iso.pdf',
+            path: '/proyectos/documentos-pdf/guia-proyecciones-iso.pdf',
+            type: 'application/pdf',
+            size: '44 KB',
+            dataUrl: pdfProy
+          }
+        },
+        {
+          id: 'proj-seed-03',
+          title: 'Enlace de Tangencias y Polígonos Inscritos',
+          category: 'Construcciones geométricas',
+          description: 'Construcción geométrica de alta precisión realizada con compás y escuadras: hexágono regular inscrito y trazado de rectas tangentes exteriores entre dos circunferencias de distinto radio.',
+          published: true,
+          createdAt: '2026-04-02',
+          cover: {
+            name: 'portada-tangencias.png',
+            path: '/proyectos/portadas/portada-tangencias.png',
+            type: 'image/png',
+            size: '134 KB',
+            dataUrl: imgGeom
+          },
+          image: {
+            name: 'lamina-construcciones-geometricas.png',
+            path: '/proyectos/imagenes/lamina-construcciones-geometricas.png',
+            type: 'image/png',
+            size: '134 KB',
+            dataUrl: imgGeom
+          },
+          pdf: null
+        },
+        {
+          id: 'proj-seed-04',
+          title: 'Plano de Conjunto Mecánico y Tolerancias',
+          category: 'Planos técnicos',
+          description: 'Plano técnico de fabricación de eje cilíndrico escalonado con especificación de diámetros, ajustes normalizados H7 y ejes de simetría en escala 1:2.',
+          published: true,
+          createdAt: '2026-04-10',
+          cover: {
+            name: 'portada-plano-mecanico.png',
+            path: '/proyectos/portadas/portada-plano-mecanico.png',
+            type: 'image/png',
+            size: '131 KB',
+            dataUrl: imgMec
+          },
+          image: {
+            name: 'lamina-conjunto-mecanico.png',
+            path: '/proyectos/imagenes/lamina-conjunto-mecanico.png',
+            type: 'image/png',
+            size: '131 KB',
+            dataUrl: imgMec
+          },
+          pdf: null
+        }
+      ];
+
+      for (const item of seeds) {
+        await dbSaveProject(item);
+      }
+      allProjects = seeds;
+    }
+
+    /**
+     * NAVEGACIÓN ENTRE LAS 3 VENTANAS PRINCIPALES Y PANEL ADMIN
+     */
+    function navigateTo(viewName) {
+      currentView = viewName;
+
+      // Ocultar todas las vistas
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.remove('active-view');
+      });
+
+      // Mostrar la vista seleccionada
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.add('active-view');
+      }
+
+      // Actualizar estilos de navegación desktop
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isMatch = btn.getAttribute('data-nav') === viewName;
+        if (isMatch) {
+          btn.classList.remove('text-apple-secondary', 'border-transparent');
+          btn.classList.add('text-apple-text', 'border-apple-text');
+        } else {
+          btn.classList.remove('text-apple-text', 'border-apple-text');
+          btn.classList.add('text-apple-secondary', 'border-transparent');
+        }
+      });
+
+      // Actualizar botón admin en header
+      const adminNavBtn = document.getElementById('btn-admin-nav');
+      if (viewName === 'admin') {
+        adminNavBtn.classList.remove('bg-apple-surface', 'text-apple-text');
+        adminNavBtn.classList.add('bg-apple-text', 'text-white');
+      } else {
+        adminNavBtn.classList.remove('bg-apple-text', 'text-white');
+        adminNavBtn.classList.add('bg-apple-surface', 'text-apple-text');
+      }
+
+      // Refrescar datos específicos de la vista
+      if (viewName === 'inicio') renderHomeFeatured();
+      if (viewName === 'galeria') renderGallery();
+      if (viewName === 'admin') renderAdminState();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(triggerRevealElements, 100);
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    /**
+     * RENDERIZADO DE PROYECTOS DESTACADOS EN INICIO
+     */
+    function renderHomeFeatured() {
+      const container = document.getElementById('home-featured-grid');
+      if (!container) return;
+
+      const published = allProjects.filter(p => p.published).slice(0, 3);
+      if (published.length === 0) {
+        container.innerHTML = `<p class="text-sm text-apple-secondary col-span-3">Aún no hay proyectos publicados. Accede a "Mis Proyectos" para subir tu primera lámina.</p>`;
+        return;
+      }
+
+      container.innerHTML = published.map(proj => createProjectCardHTML(proj)).join('');
+    }
+
+    /**
+     * RENDERIZADO DE FILTROS Y GALERÍA PÚBLICA
+     */
+    function initCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isSelected = cat === selectedCategory;
+        return `
+          <button 
+            onclick="selectCategory('${cat}')" 
+            class="whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 ${
+              isSelected 
+                ? 'bg-apple-text text-white shadow-apple-sm' 
+                : 'bg-apple-surface text-apple-secondary hover:text-apple-text hover:bg-[#EBEBEF]'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(category) {
+      selectedCategory = category;
+      initCategoryFilters();
+      renderGallery();
+    }
+
+    function resetGalleryFilters() {
+      selectedCategory = 'Todos';
+      const searchInput = document.getElementById('gallery-search-input');
+      if (searchInput) searchInput.value = '';
+      initCategoryFilters();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      const emptyState = document.getElementById('gallery-empty');
+      const countLabel = document.getElementById('gallery-count-label');
+      const searchQuery = (document.getElementById('gallery-search-input')?.value || '').toLowerCase().trim();
+
+      const filtered = allProjects.filter(p => {
+        if (!p.published) return false;
+        const matchesCategory = selectedCategory === 'Todos' || p.category === selectedCategory;
+        const matchesSearch = !searchQuery || 
+          p.title.toLowerCase().includes(searchQuery) || 
+          p.description.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery);
+        return matchesCategory && matchesSearch;
+      });
+
+      countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'proyecto publicado' : 'proyectos publicados'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(proj => createProjectCardHTML(proj)).join('');
+    }
+
+    function createProjectCardHTML(proj) {
+      const hasPdf = Boolean(proj.pdf && proj.pdf.dataUrl);
+      const coverSrc = proj.cover?.dataUrl || proj.image?.dataUrl;
+
+      return `
+        <article onclick="openProjectViewer('${proj.id}')" class="group cursor-pointer rounded-[24px] bg-white border border-apple-border/60 overflow-hidden shadow-apple-sm hover:shadow-apple-lg hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <!-- Imagen de portada -->
+          <div class="relative aspect-[16/10] bg-apple-surface overflow-hidden border-b border-apple-border/40">
+            <img src="${coverSrc}" alt="${escapeHtml(proj.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+            
+            <!-- Insignias superiores -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-white/90 backdrop-blur-md text-apple-text shadow-apple-sm">
+                ${escapeHtml(proj.category)}
+              </span>
+              ${hasPdf ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-apple-text/90 text-white backdrop-blur-md">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  PDF
+                </span>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Contenido de la tarjeta -->
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-semibold text-apple-text group-hover:text-apple-blue transition-colors line-clamp-1">
+                ${escapeHtml(proj.title)}
+              </h3>
+              <p class="mt-2 text-sm text-apple-secondary line-clamp-2 leading-relaxed">
+                ${escapeHtml(proj.description)}
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-apple-border/40 flex items-center justify-between text-xs text-apple-secondary">
+              <span class="font-mono">${proj.createdAt || '2026'}</span>
+              <span class="font-medium text-apple-blue inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                Inspeccionar lámina
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * MODAL VISTA AMPLIADA (IMAGEN EN ALTA CALIDAD + VISOR PDF INTEGRADO)
+     */
+    function openProjectViewer(projectId) {
+      const proj = allProjects.find(p => p.id === projectId);
+      if (!proj) return;
+
+      // Limpiar Blob URLs previas
+      activeBlobUrls.forEach(url => URL.revokeObjectURL(url));
+      activeBlobUrls = [];
+      isImageZoomed = false;
+
+      const mainImg = document.getElementById('viewer-main-img');
+      mainImg.style.transform = 'scale(1)';
+      mainImg.classList.remove('cursor-zoom-out');
+      mainImg.classList.add('cursor-zoom-in');
+      document.getElementById('zoom-label').textContent = 'Ampliar detalle (Zoom)';
+
+      const fullImageSrc = proj.image?.dataUrl || proj.cover?.dataUrl;
+      mainImg.src = fullImageSrc;
+      document.getElementById('download-image-link').href = fullImageSrc;
+      document.getElementById('download-image-link').download = proj.image?.name || 'plano-tecnico.png';
+
+      document.getElementById('viewer-category-badge').textContent = proj.category;
+      document.getElementById('viewer-date').textContent = proj.createdAt || '2026';
+      document.getElementById('viewer-title').textContent = proj.title;
+      document.getElementById('viewer-description').textContent = proj.description;
+
+      // Metadatos de rutas en /proyectos
+      document.getElementById('meta-cover-path').textContent = proj.cover?.path || '/proyectos/portadas/...';
+      document.getElementById('meta-image-path').textContent = proj.image?.path || '/proyectos/imagenes/...';
+
+      const pdfTabBtn = document.getElementById('viewer-tab-pdf');
+      const quickPdfBtn = document.getElementById('viewer-quick-pdf-btn');
+      const pdfFrame = document.getElementById('viewer-pdf-frame');
+
+      if (proj.pdf && proj.pdf.dataUrl) {
+        pdfTabBtn.classList.remove('hidden');
+        quickPdfBtn.classList.remove('hidden');
+        document.getElementById('meta-pdf-path').textContent = proj.pdf.path;
+        document.getElementById('viewer-pdf-filename').textContent = proj.pdf.name;
+
+        // Convertir DataURL a Blob URL para renderizado óptimo en iframe sin bloqueos
+        const pdfBlobUrl = dataURLToBlobURL(proj.pdf.dataUrl);
+        activeBlobUrls.push(pdfBlobUrl);
+        pdfFrame.src = pdfBlobUrl;
+
+        const dlPdf = document.getElementById('download-pdf-link');
+        dlPdf.href = pdfBlobUrl;
+        dlPdf.download = proj.pdf.name || 'documento-tecnico.pdf';
+      } else {
+        pdfTabBtn.classList.add('hidden');
+        quickPdfBtn.classList.add('hidden');
+        document.getElementById('meta-pdf-path').textContent = 'Sin PDF adjunto';
+        pdfFrame.src = '';
+      }
+
+      switchViewerTab('image');
+
+      const modal = document.getElementById('project-viewer-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function switchViewerTab(mode) {
+      const imgContainer = document.getElementById('viewer-image-container');
+      const pdfContainer = document.getElementById('viewer-pdf-container');
+      const tabImg = document.getElementById('viewer-tab-image');
+      const tabPdf = document.getElementById('viewer-tab-pdf');
+
+      if (mode === 'pdf') {
+        imgContainer.classList.add('hidden');
+        pdfContainer.classList.remove('hidden');
+        pdfContainer.classList.add('flex');
+
+        tabPdf.classList.add('bg-white', 'text-apple-text', 'shadow-apple-sm');
+        tabPdf.classList.remove('text-apple-secondary');
+        tabImg.classList.remove('bg-white', 'text-apple-text', 'shadow-apple-sm');
+        tabImg.classList.add('text-apple-secondary');
+      } else {
+        pdfContainer.classList.add('hidden');
+        pdfContainer.classList.remove('flex');
+        imgContainer.classList.remove('hidden');
+
+        tabImg.classList.add('bg-white', 'text-apple-text', 'shadow-apple-sm');
+        tabImg.classList.remove('text-apple-secondary');
+        tabPdf.classList.remove('bg-white', 'text-apple-text', 'shadow-apple-sm');
+        tabPdf.classList.add('text-apple-secondary');
+      }
+    }
+
+    function toggleImageZoom() {
+      const img = document.getElementById('viewer-main-img');
+      const label = document.getElementById('zoom-label');
+      isImageZoomed = !isImageZoomed;
+      if (isImageZoomed) {
+        img.style.transform = 'scale(1.65)';
+        img.classList.remove('cursor-zoom-in');
+        img.classList.add('cursor-zoom-out');
+        label.textContent = 'Restaurar tamaño (100%)';
+      } else {
+        img.style.transform = 'scale(1)';
+        img.classList.remove('cursor-zoom-out');
+        img.classList.add('cursor-zoom-in');
+        label.textContent = 'Ampliar detalle (Zoom)';
+      }
+    }
+
+    function closeProjectViewer() {
+      const modal = document.getElementById('project-viewer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * SISTEMA DE AUTENTICACIÓN DEL PANEL DE ADMINISTRACIÓN
+     */
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      const inputPass = document.getElementById('admin-password-input').value;
+      const savedPass = await dbGetSetting('adminPassword', 'admin2026');
+      const errorEl = document.getElementById('login-error-msg');
+
+      if (inputPass === savedPass) {
+        isAdminAuthenticated = true;
+        sessionStorage.setItem('trazo_admin_auth', 'true');
+        errorEl.classList.add('hidden');
+        document.getElementById('admin-password-input').value = '';
+        renderAdminState();
+        showToast('Sesión iniciada en Mis Proyectos');
+      } else {
+        errorEl.textContent = 'Contraseña incorrecta. Verifica e inténtalo de nuevo.';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminAuthenticated = false;
+      sessionStorage.removeItem('trazo_admin_auth');
+      renderAdminState();
+      showToast('Sesión cerrada correctamente');
+    }
+
+    async function handleChangePassword(event) {
+      event.preventDefault();
+      const newPass = document.getElementById('new-admin-password').value.trim();
+      if (newPass.length < 4) return;
+      await dbSetSetting('adminPassword', newPass);
+      document.getElementById('new-admin-password').value = '';
+      showToast('Contraseña actualizada con éxito');
+    }
+
+    function renderAdminState() {
+      const loginBox = document.getElementById('admin-login-box');
+      const dashboard = document.getElementById('admin-dashboard');
+
+      if (isAdminAuthenticated) {
+        loginBox.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        renderAdminProjectsList();
+        selectFolderView(currentFolderTab);
+      } else {
+        loginBox.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+      }
+    }
+
+    function switchAdminTab(tab) {
+      const tabs = ['projects', 'folders', 'settings'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-admin-${t}`);
+        const subview = document.getElementById(`admin-subview-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-apple-text', 'text-white');
+          btn.classList.remove('bg-white', 'text-apple-secondary');
+          subview.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-apple-text', 'text-white');
+          btn.classList.add('bg-white', 'text-apple-secondary');
+          subview.classList.add('hidden');
+        }
+      });
+      if (tab === 'folders') selectFolderView(currentFolderTab);
+    }
+
+    /**
+     * RENDERIZADO DE LISTA DE PROYECTOS EN EL PANEL ADMIN (CRUD + PUBLICAR/OCULTAR)
+     */
+    function renderAdminProjectsList() {
+      const container = document.getElementById('admin-projects-list');
+      document.getElementById('stat-total-projects').textContent = allProjects.length;
+
+      if (allProjects.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-3 bg-white rounded-[24px] p-12 text-center border border-apple-border/60">
+            <p class="text-base font-medium text-apple-text">La carpeta /proyectos está vacía</p>
+            <p class="text-sm text-apple-secondary mt-1">Haz clic en "Nuevo proyecto" para subir tu primer plano o lámina.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = allProjects.map(proj => {
+        const coverSrc = proj.cover?.dataUrl || proj.image?.dataUrl;
+        const hasPdf = Boolean(proj.pdf && proj.pdf.dataUrl);
+
+        return `
+          <div class="bg-white rounded-[24px] border border-apple-border/60 overflow-hidden shadow-apple-sm flex flex-col justify-between">
+            <div>
+              <div class="relative aspect-[16/9] bg-apple-surface border-b border-apple-border/40">
+                <img src="${coverSrc}" alt="${escapeHtml(proj.title)}" class="w-full h-full object-cover" />
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/95 text-apple-text shadow-apple-sm">${escapeHtml(proj.category)}</span>
+                  ${hasPdf ? `<span class="px-2 py-1 rounded-full text-[10px] font-mono bg-apple-text text-white">PDF</span>` : ''}
+                </div>
+              </div>
+
+              <div class="p-5">
+                <h3 class="text-base font-semibold text-apple-text line-clamp-1">${escapeHtml(proj.title)}</h3>
+                <p class="mt-1.5 text-xs text-apple-secondary line-clamp-2">${escapeHtml(proj.description)}</p>
+                
+                <!-- Rutas almacenadas -->
+                <div class="mt-3 pt-3 border-t border-apple-border/40 text-[11px] font-mono text-apple-secondary space-y-1">
+                  <div class="truncate">📁 ${escapeHtml(proj.cover?.path || '')}</div>
+                  ${hasPdf ? `<div class="truncate text-apple-blue">📄 ${escapeHtml(proj.pdf.path)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Controles de Publicación, Edición y Eliminación -->
+            <div class="px-5 py-3.5 bg-[#FBFBFD] border-t border-apple-border/50 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <label class="apple-switch" title="Publicar u ocultar de la galería">
+                  <input type="checkbox" ${proj.published ? 'checked' : ''} onchange="togglePublishStatus('${proj.id}', this.checked)" />
+                  <span class="apple-slider"></span>
+                </label>
+                <span class="text-xs font-medium ${proj.published ? 'text-emerald-700' : 'text-apple-secondary'}">
+                  ${proj.published ? 'Publicado' : 'Oculto'}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick="openProjectViewer('${proj.id}')" title="Vista previa" class="p-2 rounded-xl bg-white border border-apple-border/60 text-apple-text hover:border-apple-blue transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+                <button onclick="openProjectFormModal('${proj.id}')" title="Editar proyecto" class="p-2 rounded-xl bg-white border border-apple-border/60 text-apple-text hover:border-apple-blue transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button onclick="confirmDeleteProject('${proj.id}')" title="Eliminar proyecto" class="p-2 rounded-xl bg-white border border-apple-border/60 text-red-600 hover:bg-red-50 transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function togglePublishStatus(projectId, isPublished) {
+      const idx = allProjects.findIndex(p => p.id === projectId);
+      if (idx === -1) return;
+      allProjects[idx].published = isPublished;
+      await dbSaveProject(allProjects[idx]);
+      renderAdminProjectsList();
+      renderGallery();
+      renderHomeFeatured();
+      showToast(isPublished ? 'Proyecto publicado en la galería' : 'Proyecto ocultado (borrador)');
+    }
+
+    /**
+     * EXPLORADOR DE LA ESTRUCTURA DE CARPETAS /proyectos
+     */
+    function selectFolderView(folderName) {
+      currentFolderTab = folderName;
+      document.getElementById('finder-current-path').textContent = `/proyectos/${folderName}`;
+
+      ['portadas', 'imagenes', 'documentos-pdf'].forEach(f => {
+        const btn = document.getElementById(`folder-btn-${f}`);
+        if (f === folderName) {
+          btn.classList.add('bg-apple-blue', 'text-white');
+          btn.classList.remove('bg-apple-surface', 'text-apple-text');
+        } else {
+          btn.classList.remove('bg-apple-blue', 'text-white');
+          btn.classList.add('bg-apple-surface', 'text-apple-text');
+        }
+      });
+
+      const grid = document.getElementById('finder-files-grid');
+      const files = [];
+
+      allProjects.forEach(proj => {
+        if (folderName === 'portadas' && proj.cover) {
+          files.push({ ...proj.cover, projectTitle: proj.title, projectId: proj.id, isPdf: false });
+        } else if (folderName === 'imagenes' && proj.image) {
+          files.push({ ...proj.image, projectTitle: proj.title, projectId: proj.id, isPdf: false });
+        } else if (folderName === 'documentos-pdf' && proj.pdf) {
+          files.push({ ...proj.pdf, projectTitle: proj.title, projectId: proj.id, isPdf: true });
+        }
+      });
+
+      if (files.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 py-10 text-center text-sm text-apple-secondary font-mono">No hay archivos almacenados en /proyectos/${folderName}</div>`;
+        return;
+      }
+
+      grid.innerHTML = files.map(file => `
+        <div onclick="openProjectViewer('${file.projectId}')" class="cursor-pointer rounded-2xl bg-apple-surface border border-apple-border/50 p-4 hover:border-apple-blue transition-all flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-xl bg-white border border-apple-border/40 flex items-center justify-center overflow-hidden shrink-0">
+            ${file.isPdf 
+              ? `<span class="font-mono text-xs font-bold text-red-600">PDF</span>`
+              : `<img src="${file.dataUrl}" alt="${escapeHtml(file.name)}" class="w-full h-full object-cover" />`
+            }
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-mono font-semibold text-apple-text truncate">${escapeHtml(file.name)}</p>
+            <p class="text-[11px] text-apple-secondary truncate mt-0.5">Proyecto: ${escapeHtml(file.projectTitle)}</p>
+            <p class="text-[10px] font-mono text-apple-blue mt-1">${file.size || 'Archivo guardado'}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * FORMULARIO MODAL: CREAR Y EDITAR PROYECTOS + SUBIDA REAL DE ARCHIVOS
+     */
+    function openProjectFormModal(projectId = null) {
+      const modal = document.getElementById('project-form-modal');
+      const form = document.getElementById('project-crud-form');
+      form.reset();
+
+      tempUploads = { cover: null, image: null, pdf: null };
+      document.getElementById('preview-box-cover').innerHTML = '<span class="text-[11px] text-apple-secondary">Vista previa portada</span>';
+      document.getElementById('preview-box-image').innerHTML = '<span class="text-[11px] text-apple-secondary text-center px-2">Si se omite, se usará la portada</span>';
+      document.getElementById('preview-box-pdf').innerHTML = '<span class="text-[11px] text-apple-secondary">Sin PDF adjunto</span>';
+
+      if (projectId) {
+        const proj = allProjects.find(p => p.id === projectId);
+        if (!proj) return;
+
+        document.getElementById('form-modal-title').textContent = 'Editar Proyecto';
+        document.getElementById('edit-project-id').value = proj.id;
+        document.getElementById('proj-title').value = proj.title;
+        document.getElementById('proj-category').value = proj.category;
+        document.getElementById('proj-description').value = proj.description;
+        document.getElementById('proj-published').checked = proj.published;
+
+        // Cargar archivos actuales en memoria temporal
+        tempUploads.cover = proj.cover;
+        tempUploads.image = proj.image;
+        tempUploads.pdf = proj.pdf;
+
+        if (proj.cover?.dataUrl) {
+          document.getElementById('preview-box-cover').innerHTML = `<img src="${proj.cover.dataUrl}" class="w-full h-full object-cover" />`;
+        }
+        if (proj.image?.dataUrl) {
+          document.getElementById('preview-box-image').innerHTML = `<img src="${proj.image.dataUrl}" class="w-full h-full object-cover" />`;
+        }
+        if (proj.pdf?.dataUrl) {
+          document.getElementById('preview-box-pdf').innerHTML = `
+            <span class="font-mono text-xs font-semibold text-apple-blue">PDF Cargado</span>
+            <span class="text-[10px] text-apple-secondary truncate max-w-full mt-1">${escapeHtml(proj.pdf.name)}</span>
+          `;
+        }
+      } else {
+        document.getElementById('form-modal-title').textContent = 'Nuevo Proyecto Técnico';
+        document.getElementById('edit-project-id').value = '';
+        document.getElementById('proj-published').checked = true;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProjectFormModal() {
+      const modal = document.getElementById('project-form-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function previewUploadFile(event, slot) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const sizeKB = Math.max(1, Math.round(file.size / 1024)) + ' KB';
+      const safeFileName = file.name.replace(/\s+/g, '-').toLowerCase();
+      const folderMap = {
+        cover: `/proyectos/portadas/${safeFileName}`,
+        image: `/proyectos/imagenes/${safeFileName}`,
+        pdf: `/proyectos/documentos-pdf/${safeFileName}`
+      };
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        tempUploads[slot] = {
+          name: file.name,
+          path: folderMap[slot],
+          type: file.type,
+          size: sizeKB,
+          dataUrl: dataUrl
+        };
+
+        const previewBox = document.getElementById(`preview-box-${slot}`);
+        if (slot === 'pdf') {
+          previewBox.innerHTML = `
+            <span class="px-2 py-0.5 rounded bg-red-50 text-red-600 font-mono text-[11px] font-semibold">PDF LISTO</span>
+            <span class="text-[11px] text-apple-text truncate max-w-full mt-1.5 font-medium">${escapeHtml(file.name)}</span>
+            <span class="text-[10px] text-apple-secondary">${sizeKB}</span>
+          `;
+        } else {
+          previewBox.innerHTML = `<img src="${dataUrl}" alt="Previsualización" class="w-full h-full object-cover" />`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleSaveProject(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('edit-project-id').value;
+      const title = document.getElementById('proj-title').value.trim();
+      const category = document.getElementById('proj-category').value;
+      const description = document.getElementById('proj-description').value.trim();
+      const published = document.getElementById('proj-published').checked;
+
+      if (!tempUploads.cover) {
+        showToast('Por favor selecciona una imagen de portada');
+        return;
+      }
+
+      // Si no se subió una lámina independiente, usar la misma imagen de portada en /proyectos/imagenes
+      const finalImage = tempUploads.image || {
+        ...tempUploads.cover,
+        path: `/proyectos/imagenes/${tempUploads.cover.name.replace(/\s+/g, '-').toLowerCase()}`
+      };
+
+      const existingProj = editId ? allProjects.find(p => p.id === editId) : null;
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const projectRecord = {
+        id: editId || 'proj-' + Date.now(),
+        title,
+        category,
+        description,
+        published,
+        createdAt: existingProj ? existingProj.createdAt : todayStr,
+        cover: tempUploads.cover,
+        image: finalImage,
+        pdf: tempUploads.pdf || null
+      };
+
+      await dbSaveProject(projectRecord);
+      allProjects = await dbGetAllProjects();
+
+      closeProjectFormModal();
+      renderAdminProjectsList();
+      selectFolderView(currentFolderTab);
+      renderGallery();
+      renderHomeFeatured();
+
+      showToast(editId ? 'Proyecto actualizado en /proyectos' : 'Proyecto guardado en /proyectos');
+    }
+
+    /**
+     * ELIMINACIÓN DE PROYECTO CON DIÁLOGO PERSONALIZADO
+     */
+    function confirmDeleteProject(projectId) {
+      const modal = document.getElementById('confirm-modal');
+      const acceptBtn = document.getElementById('confirm-modal-accept');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      acceptBtn.onclick = async () => {
+        await dbDeleteProject(projectId);
+        allProjects = await dbGetAllProjects();
+        closeConfirmModal();
+        renderAdminProjectsList();
+        selectFolderView(currentFolderTab);
+        renderGallery();
+        renderHomeFeatured();
+        showToast('Proyecto y archivos eliminados');
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * UTILIDADES VISUALES Y DE CONVERSIÓN
+     */
+    function dataURLToBlobURL(dataURL) {
+      const parts = dataURL.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      const blob = new Blob([u8arr], { type: mime });
+      return URL.createObjectURL(blob);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('apple-toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    /**
+     * ANIMACIONES DE APARICIÓN AL DESPLAZAR (INTERSECTION OBSERVER) Y BOTÓN VOLVER ARRIBA
+     */
+    function triggerRevealElements() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      reveals.forEach(el => observer.observe(el));
+    }
+
+    window.addEventListener('scroll', () => {
+      const backToTop = document.getElementById('back-to-top');
+      if (window.scrollY > 360) {
+        backToTop.classList.remove('opacity-0', 'pointer-events-none');
+        backToTop.classList.add('opacity-100');
+      } else {
+        backToTop.classList.add('opacity-0', 'pointer-events-none');
+        backToTop.classList.remove('opacity-100');
+      }
+    });
+
+    // Cerrar modales con tecla Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeProjectViewer();
+        closeProjectFormModal();
+        closeConfirmModal();
+      }
+    });
+
+    /**
+     * ARRANQUE DE LA APLICACIÓN AL CARGAR LA PÁGINA
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await initDatabase();
+        await seedInitialProjectsIfEmpty();
+
+        if (sessionStorage.getItem('trazo_admin_auth') === 'true') {
+          isAdminAuthenticated = true;
+        }
+
+        initCategoryFilters();
+        renderHomeFeatured();
+        renderGallery();
+        triggerRevealElements();
+      } catch (err) {
+        console.error('Error inicializando el portafolio:', err);
+      }
+    });
+  </script>
+</body>
+</html>
